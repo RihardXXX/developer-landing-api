@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ричард — Backend-разработчик</title>
+<meta name="description" content="Backend-разработчик: надёжные API, AI-интеграции, Docker. Свяжитесь со мной через форму на сайте.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101418'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='19' font-weight='bold' fill='%23e8b44a' text-anchor='middle'%3E~%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #101418;
+    --bg-raise: #151b21;
+    --surface: #1a2129;
+    --border: #29323d;
+    --border-strong: #3a4552;
+    --text: #e8edf2;
+    --muted: #97a3b0;
+    --accent: #e8b44a;
+    --accent-soft: rgba(232, 180, 74, 0.12);
+    --ok: #6fce8f;
+    --err: #e2735f;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --serif: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--accent); color: #14100a; }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Шапка ---------- */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(16, 20, 24, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .logo {
+    font-family: var(--mono); font-size: 15px; color: var(--text);
+    text-decoration: none; letter-spacing: 0.02em;
+  }
+  .logo b { color: var(--accent); font-weight: 600; }
+  .nav-links { display: flex; gap: 26px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 14.5px;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible { color: var(--text); }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 92px 0 76px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 13px; color: var(--accent);
+    letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 18px;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 500;
+    font-size: clamp(38px, 5.4vw, 58px); line-height: 1.12; letter-spacing: -0.01em;
+    margin-bottom: 22px;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .lead { color: var(--muted); font-size: 19px; max-width: 30em; margin-bottom: 34px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: #191307;
+    font-size: 16px; font-weight: 600; font-family: var(--sans);
+    padding: 13px 26px; border-radius: 8px; border: none;
+    text-decoration: none; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+  }
+  .btn:hover, .btn:focus-visible { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(232, 180, 74, 0.25); }
+  .btn:disabled { opacity: 0.55; cursor: wait; transform: none; box-shadow: none; }
+  .btn-ghost {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-ghost:hover, .btn-ghost:focus-visible { box-shadow: none; border-color: var(--accent); color: var(--accent); }
+
+  /* Терминальная карточка в hero */
+  .term {
+    background: var(--bg-raise); border: 1px solid var(--border); border-radius: 12px;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.75;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 7px;
+    padding: 11px 16px; border-bottom: 1px solid var(--border);
+  }
+  .term-bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--border-strong); }
+  .term-bar span { margin-left: 8px; color: var(--muted); font-size: 12px; }
+  .term-body { padding: 18px 20px; overflow-x: auto; }
+  .term-body .c-key { color: #8fb8e8; }
+  .term-body .c-str { color: var(--ok); }
+  .term-body .c-num { color: var(--accent); }
+  .term-body .c-dim { color: var(--muted); }
+
+  /* ---------- Секции ---------- */
+  section { padding: 72px 0; border-top: 1px solid var(--border); }
+  h2 {
+    font-family: var(--serif); font-weight: 500;
+    font-size: clamp(28px, 3.6vw, 38px); margin-bottom: 14px; letter-spacing: -0.01em;
+  }
+  .sub { color: var(--muted); max-width: 40em; margin-bottom: 42px; }
+
+  .grid { display: grid; gap: 16px; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+  .card {
+    background: var(--bg-raise); border: 1px solid var(--border); border-radius: 12px;
+    padding: 24px 24px 26px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .card h3 { font-size: 17px; font-weight: 600; margin: 0 0 8px; }
+  .card p { color: var(--muted); font-size: 15px; margin: 0; }
+  .card .tag {
+    display: inline-block; font-family: var(--mono); font-size: 12px;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 3px 9px; border-radius: 5px; margin-bottom: 14px;
+  }
+
+  .stack-list { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stack-list li {
+    list-style: none;
+    font-family: var(--mono); font-size: 14px; color: var(--text);
+    background: var(--bg-raise); border: 1px solid var(--border);
+    padding: 9px 16px; border-radius: 8px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .stack-list li:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- Форма ---------- */
+  .contact-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 52px; align-items: start; }
+  .contact-note p { color: var(--muted); margin-bottom: 16px; }
+  .contact-note .hint {
+    font-family: var(--mono); font-size: 13px; color: var(--muted);
+    border-left: 2px solid var(--accent); padding-left: 14px; line-height: 1.8;
+  }
+
+  form { display: grid; gap: 18px; }
+  form[hidden] { display: none; }
+  .field { display: grid; gap: 7px; }
+  label { font-size: 14.5px; font-weight: 600; }
+  label .opt { color: var(--muted); font-weight: 400; }
+  input, textarea {
+    width: 100%;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 12px 14px; font-size: 16px; font-family: var(--sans);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, textarea:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--err); }
+  textarea { resize: vertical; min-height: 130px; }
+
+  .field-err { color: var(--err); font-size: 13.5px; min-height: 1.2em; }
+  .counter { color: var(--muted); font-size: 12.5px; font-family: var(--mono); justify-self: end; }
+  .counter.limit { color: var(--err); }
+
+  .banner {
+    display: none; border-radius: 8px; padding: 13px 16px; font-size: 15px; line-height: 1.5;
+  }
+  .banner.show { display: block; }
+  .banner-err { background: rgba(226, 115, 95, 0.12); border: 1px solid rgba(226, 115, 95, 0.4); color: #f0a494; }
+
+  .spinner {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid rgba(20, 16, 7, 0.3); border-top-color: #191307;
+    animation: spin 0.7s linear infinite; display: none;
+  }
+  .btn.loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Панель успеха */
+  .success {
+    display: none;
+    background: var(--bg-raise); border: 1px solid rgba(111, 206, 143, 0.4);
+    border-radius: 12px; padding: 30px;
+  }
+  .success.show { display: block; }
+  .success h3 { color: var(--ok); font-size: 20px; margin-bottom: 10px; }
+  .success p { color: var(--muted); margin-bottom: 18px; }
+  .ai-panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px 18px; font-size: 14.5px; margin-bottom: 22px;
+  }
+  .ai-panel .ai-title {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px;
+  }
+  .ai-panel dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+  .ai-panel dt { color: var(--muted); }
+  .ai-panel dd { margin: 0; }
+
+  /* ---------- Футер ---------- */
+  footer { border-top: 1px solid var(--border); padding: 34px 0 40px; }
+  .foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap;
+    color: var(--muted); font-size: 14px;
+  }
+  .foot a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--border-strong); }
+  .foot a:hover, .foot a:focus-visible { color: var(--accent); border-color: var(--accent); }
+  .foot-links { display: flex; gap: 22px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: 1fr; padding: 56px 0 48px; gap: 36px; }
+    .contact-grid { grid-template-columns: 1fr; gap: 30px; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    section { padding: 54px 0; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    .nav-links a:not(.nav-cta) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><b>~/</b>rihard</a>
+    <nav class="nav-links" aria-label="Основная навигация">
+      <a href="#stack">Стек</a>
+      <a href="#services">Услуги</a>
+      <a href="#contact" class="nav-cta">Контакт</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <span class="eyebrow"># backend developer</span>
+      <h1>Ричард. Строю надёжные API и внедряю <em>AI</em> в backend.</h1>
+      <p class="lead">Проектирую REST-сервисы с чистой архитектурой, аккуратной обработкой ошибок
+        и интеграциями, которые не падают, когда внешний мир недоступен.</p>
+      <a class="btn" href="#contact">Связаться</a>
+    </div>
+    <div class="term" aria-hidden="true">
+      <div class="term-bar"><i></i><i></i><i></i><span>curl — POST /api/contact</span></div>
+      <div class="term-body"><pre>{
+  <span class="c-key">"id"</span>: <span class="c-str">"724a16c6…"</span>,
+  <span class="c-key">"message"</span>: <span class="c-str">"Заявка принята"</span>,
+  <span class="c-key">"ai"</span>: {
+    <span class="c-key">"sentiment"</span>: <span class="c-str">"positive"</span>,
+    <span class="c-key">"category"</span>: <span class="c-str">"offer"</span>,
+    <span class="c-key">"spam_score"</span>: <span class="c-num">0.02</span>
+  } <span class="c-dim">// 201 Created</span>
+}</pre></div>
+    </div>
+  </div>
+
+  <section id="stack">
+    <div class="wrap">
+      <h2>Стек</h2>
+      <p class="sub">Инструменты, с которыми работаю каждый день.</p>
+      <ul class="stack-list">
+        <li>Python / FastAPI</li>
+        <li>PHP</li>
+        <li>TypeScript / Node.js</li>
+        <li>PostgreSQL</li>
+        <li>Docker</li>
+        <li>Anthropic / OpenAI API</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <h2>Что я делаю</h2>
+      <p class="sub">От проектирования API до продакшена и поддержки.</p>
+      <div class="grid grid-2">
+        <div class="card">
+          <span class="tag">api</span>
+          <h3>REST API и микросервисы</h3>
+          <p>Проектирование эндпоинтов, валидация на границах, единый формат ошибок,
+             OpenAPI-документация из коробки.</p>
+        </div>
+        <div class="card">
+          <span class="tag">ai</span>
+          <h3>AI-интеграции</h3>
+          <p>Анализ текста, классификация, генерация ответов. Всегда с graceful fallback:
+             сервис работает, даже если провайдер AI недоступен.</p>
+        </div>
+        <div class="card">
+          <span class="tag">devops</span>
+          <h3>Docker и CI/CD</h3>
+          <p>Контейнеризация, автоматические тесты и деплой. Воспроизводимая сборка
+             от локальной машины до продакшена.</p>
+        </div>
+        <div class="card">
+          <span class="tag">legacy</span>
+          <h3>Поддержка и рефакторинг</h3>
+          <p>Аккуратно разбираю легаси, покрываю тестами и привожу к поддерживаемой
+             архитектуре без остановки бизнеса.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Контакт</h2>
+      <p class="sub">Расскажите о задаче — отвечу в ближайшее время. Сообщение анализируется
+         AI прямо на backend: тональность и тип обращения вы увидите сразу после отправки.</p>
+
+      <div class="contact-grid">
+        <div class="contact-note">
+          <p>Форма работает через собственный API этого сайта:</p>
+          <p class="hint">POST /api/contact<br>валидация → rate limit → AI-анализ →<br>email-уведомления → ответ</p>
+        </div>
+
+        <div>
+          <form id="contact-form" novalidate>
+            <div class="field">
+              <label for="f-name">Имя</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="e-name">
+              <span class="field-err" id="e-name" role="alert"></span>
+            </div>
+
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email">
+              <span class="field-err" id="e-email" role="alert"></span>
+            </div>
+
+            <div class="field">
+              <label for="f-phone">Телефон <span class="opt">— необязательно</span></label>
+              <input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="20"
+                     placeholder="+7 999 123-45-67" aria-describedby="e-phone">
+              <span class="field-err" id="e-phone" role="alert"></span>
+            </div>
+
+            <div class="field">
+              <label for="f-comment">Сообщение</label>
+              <textarea id="f-comment" name="comment" maxlength="5000" required aria-describedby="e-comment c-comment"></textarea>
+              <span class="field-err" id="e-comment" role="alert"></span>
+              <span class="counter" id="c-comment" aria-live="polite">0 / 5000</span>
+            </div>
+
+            <div class="banner banner-err" id="form-banner" role="alert"></div>
+
+            <button class="btn" type="submit" id="submit-btn">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="submit-label">Отправить</span>
+            </button>
+          </form>
+
+          <div class="success" id="success-panel" role="status" aria-live="polite">
+            <h3>Спасибо, сообщение отправлено</h3>
+            <p id="success-text">Я получил вашу заявку и отвечу в ближайшее время.</p>
+            <div class="ai-panel">
+              <div class="ai-title">AI-анализ вашего сообщения</div>
+              <dl>
+                <dt>Тональность</dt><dd id="ai-sentiment">—</dd>
+                <dt>Категория</dt><dd id="ai-category">—</dd>
+                <dt>Суть</dt><dd id="ai-summary">—</dd>
+              </dl>
+            </div>
+            <button class="btn btn-ghost" type="button" id="again-btn">Отправить ещё одно</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Ричард, backend-разработчик · 2026</span>
+    <div class="foot-links">
+      <a href="/docs">API документация</a>
+      <a href="/api/metrics">Метрики</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Форма ---------- */
+  var form = document.getElementById("contact-form");
+  var banner = document.getElementById("form-banner");
+  var submitBtn = document.getElementById("submit-btn");
+  var submitLabel = document.getElementById("submit-label");
+  var successPanel = document.getElementById("success-panel");
+  var againBtn = document.getElementById("again-btn");
+  var commentEl = document.getElementById("f-comment");
+  var counterEl = document.getElementById("c-comment");
+
+  var SENTIMENT_RU = { positive: "позитивная", neutral: "нейтральная", negative: "негативная" };
+  var CATEGORY_RU = { question: "вопрос", offer: "предложение", complaint: "жалоба", spam: "спам", other: "другое" };
+
+  var PHONE_RE = /^\+?[\d\s()\-]{6,19}$/;
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  /* Правила зеркалят серверную валидацию (Pydantic) */
+  var validators = {
+    name: function (v) {
+      if (v.length < 2) return "Укажите имя (минимум 2 символа).";
+      if (v.length > 100) return "Имя не длиннее 100 символов.";
+      return "";
+    },
+    email: function (v) {
+      if (!v) return "Укажите email.";
+      if (!EMAIL_RE.test(v)) return "Похоже, это не email. Проверьте адрес.";
+      return "";
+    },
+    phone: function (v) {
+      if (!v) return "";
+      if (v.length < 7 || v.length > 20 || !PHONE_RE.test(v)) {
+        return "Допустимы цифры, пробелы, +, скобки и дефисы (7-20 символов).";
+      }
+      return "";
+    },
+    comment: function (v) {
+      if (v.length < 10) return "Расскажите чуть подробнее (минимум 10 символов).";
+      if (v.length > 5000) return "Сообщение не длиннее 5000 символов.";
+      return "";
+    }
+  };
+
+  function fieldEl(name) { return document.getElementById("f-" + name); }
+  function errEl(name) { return document.getElementById("e-" + name); }
+
+  function setFieldError(name, message) {
+    var input = fieldEl(name);
+    var err = errEl(name);
+    if (!input || !err) return;
+    err.textContent = message;
+    input.setAttribute("aria-invalid", message ? "true" : "false");
+  }
+
+  function validateField(name) {
+    var value = fieldEl(name).value.trim();
+    var message = validators[name](value);
+    setFieldError(name, message);
+    return !message;
+  }
+
+  ["name", "email", "phone", "comment"].forEach(function (name) {
+    fieldEl(name).addEventListener("blur", function () { validateField(name); });
+    fieldEl(name).addEventListener("input", function () {
+      if (errEl(name).textContent) validateField(name);
+    });
+  });
+
+  commentEl.addEventListener("input", function () {
+    var len = commentEl.value.length;
+    counterEl.textContent = len + " / 5000";
+    counterEl.classList.toggle("limit", len > 5000 - 100);
+  });
+
+  function showBanner(message) {
+    banner.textContent = message;
+    banner.classList.add("show");
+  }
+  function hideBanner() {
+    banner.textContent = "";
+    banner.classList.remove("show");
+  }
+
+  function setLoading(loading) {
+    submitBtn.disabled = loading;
+    submitBtn.classList.toggle("loading", loading);
+    submitLabel.textContent = loading ? "Отправляю..." : "Отправить";
+  }
+
+  function showSuccess(ai) {
+    form.hidden = true;
+    document.getElementById("ai-sentiment").textContent = SENTIMENT_RU[ai.sentiment] || ai.sentiment;
+    document.getElementById("ai-category").textContent = CATEGORY_RU[ai.category] || ai.category;
+    document.getElementById("ai-summary").textContent = ai.summary || "—";
+    successPanel.classList.add("show");
+    successPanel.scrollIntoView({ block: "nearest" });
+  }
+
+  againBtn.addEventListener("click", function () {
+    successPanel.classList.remove("show");
+    form.reset();
+    counterEl.textContent = "0 / 5000";
+    ["name", "email", "phone", "comment"].forEach(function (n) { setFieldError(n, ""); });
+    form.hidden = false;
+    fieldEl("name").focus();
+  });
+
+  function applyServerErrors(details) {
+    (details || []).forEach(function (detail) {
+      var name = String(detail.field || "").split(".")[0];
+      if (validators[name]) setFieldError(name, detail.message);
+    });
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    hideBanner();
+
+    var allValid = ["name", "email", "phone", "comment"]
+      .map(validateField)
+      .every(Boolean);
+    if (!allValid) return;
+
+    var payload = {
+      name: fieldEl("name").value.trim(),
+      email: fieldEl("email").value.trim(),
+      comment: fieldEl("comment").value.trim()
+    };
+    var phone = fieldEl("phone").value.trim();
+    if (phone) payload.phone = phone;
+
+    setLoading(true);
+
+    fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (body) {
+          return { status: response.status, headers: response.headers, body: body };
+        });
+      })
+      .then(function (result) {
+        if (result.status === 201) {
+          showSuccess(result.body.ai || {});
+          return;
+        }
+        if (result.status === 422) {
+          applyServerErrors(result.body.error && result.body.error.details);
+          showBanner("Проверьте выделенные поля и отправьте форму ещё раз.");
+          return;
+        }
+        if (result.status === 429) {
+          var retry = parseInt(result.headers.get("Retry-After"), 10);
+          showBanner(
+            isFinite(retry)
+              ? "Слишком много запросов. Попробуйте через " + retry + " сек."
+              : (result.body.error && result.body.error.message) || "Слишком много запросов. Попробуйте позже."
+          );
+          return;
+        }
+        showBanner("Не удалось отправить сообщение. Попробуйте позже.");
+      })
+      .catch(function () {
+        showBanner("Нет соединения с сервером. Проверьте сеть и попробуйте ещё раз.");
+      })
+      .finally(function () {
+        setLoading(false);
+      });
+  });
+})();
+</script>
+</body>
+</html>

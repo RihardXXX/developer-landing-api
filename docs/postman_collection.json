@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "Developer Landing API",
+    "description": "Коллекция запросов к backend-сервису лендинга разработчика. Переменная base_url по умолчанию указывает на локальный запуск.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/health"
+      }
+    },
+    {
+      "name": "Metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/metrics"
+      }
+    },
+    {
+      "name": "Contact — успешная заявка",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/contact",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Анна\",\n  \"email\": \"anna@example.com\",\n  \"phone\": \"+7 999 123-45-67\",\n  \"comment\": \"Здравствуйте! Хочу обсудить разработку API для проекта.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Contact — без телефона (опциональное поле)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/contact",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Пётр\",\n  \"email\": \"petr@example.com\",\n  \"comment\": \"Подскажите, берёте ли вы проекты на FastAPI в июле?\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Contact — ошибка валидации (422)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/contact",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"А\",\n  \"email\": \"not-an-email\",\n  \"comment\": \"коротко\"\n}"
+        }
+      }
+    }
+  ]
+}

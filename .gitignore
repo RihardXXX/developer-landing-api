@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Окружение и рантайм-данные
+.env
+data/*
+logs/*
+!data/.gitkeep
+!logs/.gitkeep
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
